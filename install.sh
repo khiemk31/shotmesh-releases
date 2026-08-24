@@ -103,6 +103,12 @@ cp -R "${MOUNT}/${APP_NAME}" "$APP_PATH" || die "Không copy được vào /Appl
 info "Đang gỡ cờ quarantine..."
 xattr -dr com.apple.quarantine "$APP_PATH" 2>/dev/null || true
 
+# Thay bundle tại chỗ khiến LaunchServices còn giữ bản ghi cũ — `open -a Shotmesh`
+# sẽ im lặng không mở gì (exit 0). Ép đăng ký lại để lệnh open và Launchpad thấy
+# đúng bản mới.
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+[[ -x "$LSREGISTER" ]] && "$LSREGISTER" -f "$APP_PATH" 2>/dev/null || true
+
 echo ""
 grn "✓ Đã cài Shotmesh ${VERSION} (${ARCH_LABEL})"
 info "Mở bằng: open -a Shotmesh   — hoặc tìm trong Launchpad"
